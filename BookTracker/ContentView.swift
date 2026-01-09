@@ -4,43 +4,49 @@ import SwiftData
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Book.dateAdded, order: .reverse) private var books: [Book]
+    @State private var sortOption: SortOption = .none
+    
+    enum SortOption {
+        case none, author, genre
+    }
+    
+    var uniqueAuthors: [String] {
+        let allAuthors = books.flatMap { $0.authors }
+        return Array(Set(allAuthors)).sorted()
+    }
+    
+    var uniqueGenres: [String] {
+        let allGenres = books.flatMap { $0.genres }
+        return Array(Set(allGenres)).sorted()
+    }
     
     var body: some View {
         TabView {
             // Tab 1: Library
             NavigationStack {
                 List {
-                    ForEach(books) { book in
-                        NavigationLink(destination: BookDetailView(book: book)) {
-                            HStack {
-                                AsyncImage(url: book.coverURL) { image in
-                                    image
-                                        .resizable()
-                                        .aspectRatio(contentMode: .fit)
-                                } placeholder: {
-                                    Rectangle().fill(Color.gray.opacity(0.3))
+                    if sortOption == .none {
+                        ForEach(books) { book in
+                            BookRow(book: book)
+                        }
+                        .onDelete(perform: deleteBooks)
+                    } else if sortOption == .author {
+                        ForEach(uniqueAuthors, id: \.self) { author in
+                            Section(header: Text(author)) {
+                                ForEach(books.filter { $0.authors.contains(author) }) { book in
+                                    BookRow(book: book)
                                 }
-                                .frame(width: 50, height: 75)
-                                .cornerRadius(4)
-                                
-                                VStack(alignment: .leading) {
-                                    Text(book.title)
-                                        .font(.headline)
-                                    Text(book.authors.joined(separator: ", "))
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
-                                    
-                                    if book.status == .reading {
-                                        Text("📖 Reading")
-                                            .font(.caption2)
-                                            .foregroundColor(.blue)
-                                            .padding(.top, 2)
-                                    }
+                            }
+                        }
+                    } else if sortOption == .genre {
+                        ForEach(uniqueGenres, id: \.self) { genre in
+                            Section(header: Text(genre)) {
+                                ForEach(books.filter { $0.genres.contains(genre) }) { book in
+                                    BookRow(book: book)
                                 }
                             }
                         }
                     }
-                    .onDelete(perform: deleteBooks)
                 }
                 .overlay(Group {
                     if books.isEmpty {
@@ -49,7 +55,17 @@ struct ContentView: View {
                 })
                 .navigationTitle("My Library")
                 .toolbar {
-                    EditButton()
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Menu {
+                            Picker("Group By", selection: $sortOption) {
+                                Text("No Grouping").tag(SortOption.none)
+                                Text("Author").tag(SortOption.author)
+                                Text("Genre").tag(SortOption.genre)
+                            }
+                        } label: {
+                            Label("Sort", systemImage: "line.3.horizontal.decrease.circle")
+                        }
+                    }
                 }
             }
             .tabItem {
@@ -60,6 +76,12 @@ struct ContentView: View {
             SearchView()
                 .tabItem {
                     Label("Search", systemImage: "magnifyingglass")
+                }
+            
+            // Tab 3: For You (AI)
+            RecommendationView()
+                .tabItem {
+                    Label("For You", systemImage: "sparkles")
                 }
         }
     }

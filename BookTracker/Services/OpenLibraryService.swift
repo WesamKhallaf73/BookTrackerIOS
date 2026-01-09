@@ -26,6 +26,7 @@ class OpenLibraryService: BookServiceProtocol {
                 remoteId: doc.key ?? UUID().uuidString,
                 title: doc.title ?? "Unknown Title",
                 authors: doc.author_name ?? ["Unknown Author"],
+                genres: Array(doc.subject?.prefix(3) ?? []),
                 desc: "", // Open Library search result usually doesn't have full description
                 coverURL: coverURL,
                 isbn: doc.isbn?.first,
@@ -45,6 +46,7 @@ struct OpenLibraryDoc: Codable {
     let key: String?
     let title: String?
     let author_name: [String]?
+    let subject: [String]?
     let cover_i: Int?
     let isbn: [String]?
     let language: [String]?

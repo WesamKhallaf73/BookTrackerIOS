@@ -23,6 +23,7 @@ class GoogleBooksService: BookServiceProtocol {
                 remoteId: item.id ?? UUID().uuidString,
                 title: volumeInfo.title ?? "Unknown Title",
                 authors: volumeInfo.authors ?? ["Unknown Author"],
+                genres: volumeInfo.categories ?? [],
                 desc: volumeInfo.description ?? "",
                 coverURL: URL(string: volumeInfo.imageLinks?.thumbnail?.replacingOccurrences(of: "http://", with: "https://") ?? ""),
                 isbn: volumeInfo.industryIdentifiers?.first?.identifier,
@@ -46,6 +47,7 @@ struct GoogleBookItem: Codable {
 struct GoogleBookVolumeInfo: Codable {
     let title: String?
     let authors: [String]?
+    let categories: [String]?
     let description: String?
     let imageLinks: GoogleBookImageLinks?
     let industryIdentifiers: [GoogleBookIndustryIdentifier]?

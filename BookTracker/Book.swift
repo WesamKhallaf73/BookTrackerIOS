@@ -13,6 +13,7 @@ class Book {
     var remoteId: String // ID from the API (Google Books / Open Library)
     var title: String
     var authors: [String]
+    var genres: [String]
     var desc: String
     var coverURL: URL?
     var isbn: String?
@@ -36,6 +37,7 @@ class Book {
         remoteId: String,
         title: String,
         authors: [String],
+        genres: [String] = [],
         desc: String,
         coverURL: URL? = nil,
         isbn: String? = nil,
@@ -46,6 +48,7 @@ class Book {
         self.remoteId = remoteId
         self.title = title
         self.authors = authors
+        self.genres = genres
         self.desc = desc
         self.coverURL = coverURL
         self.isbn = isbn
